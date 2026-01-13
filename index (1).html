@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkyNotes | Catatan Pelajar Cerah</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: #87CEEB;
+            /* Latar belakang animasi gradasi langit */
+            background: linear-gradient(-45deg, #0ea5e9, #7dd3fc, #bae6fd, #ffffff);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+            min-height: 100vh;
+        }
+
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            border-radius: 24px;
+        }
+
+        .note-card {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .note-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Dekorasi Awan */
+        .cloud {
+            position: fixed;
+            background: white;
+            border-radius: 100px;
+            opacity: 0.6;
+            z-index: -1;
+            filter: blur(20px);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-10">
+
+    <div class="cloud w-40 h-20 top-10 left-10"></div>
+    <div class="cloud w-60 h-32 bottom-20 right-10"></div>
+    <div class="cloud w-32 h-16 top-1/2 left-20"></div>
+
+    <div class="max-w-3xl mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-5xl font-bold text-white drop-shadow-lg mb-2">☁️ SkyNotes</h1>
+            <p class="text-blue-800 font-medium bg-white/30 inline-block px-4 py-1 rounded-full">Tempat Belajar Sejernih Langit</p>
+        </header>
+
+        <div class="glass p-6 mb-10 shadow-2xl">
+            <div class="space-y-4">
+                <input type="text" id="noteTitle" placeholder="Judul Pelajaran (misal: Biologi - Sel)" 
+                    class="w-full p-4 rounded-xl border-none focus:ring-4 focus:ring-blue-300 outline-none text-blue-900 font-semibold" />
+                
+                <textarea id="noteContent" rows="4" placeholder="Tulis ringkasan materimu di sini..." 
+                    class="w-full p-4 rounded-xl border-none focus:ring-4 focus:ring-blue-300 outline-none text-gray-700"></textarea>
+                
+                <button onclick="addNote()" 
+                    class="w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-4 rounded-xl transition-all shadow-lg active:scale-95 flex justify-center items-center gap-2">
+                    <span>✨</span> Simpan Catatan
+                </button>
+            </div>
+        </div>
+
+        <div class="flex justify-between items-center mb-6 px-2">
+            <h2 class="text-xl font-bold text-blue-900">Catatan Kamu</h2>
+            <span id="noteCount" class="text-sm bg-white/50 px-3 py-1 rounded-full font-bold text-blue-800">0 Catatan</span>
+        </div>
+
+        <div id="notesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            </div>
+    </div>
+
+    <script>
+        // Inisialisasi Data
+        let notes = JSON.parse(localStorage.getItem('sky_notes_db')) || [];
+
+        function renderNotes() {
+            const container = document.getElementById('notesContainer');
+            const countLabel = document.getElementById('noteCount');
+            container.innerHTML = '';
+            
+            countLabel.innerText = `${notes.length} Catatan`;
+
+            if (notes.length === 0) {
+                container.innerHTML = `<p class="col-span-full text-center text-blue-800 opacity-60 py-10 italic">Belum ada catatan. Yuk, mulai menulis!</p>`;
+                return;
+            }
+
+            notes.forEach((note, index) => {
+                const card = document.createElement('div');
+                card.className = 'note-card p-6 shadow-sm border border-blue-100 flex flex-col h-full';
+                card.innerHTML = `
+                    <div class="flex-grow">
+                        <h3 class="font-bold text-lg text-sky-700 mb-2 break-words leading-tight">${note.title}</h3>
+                        <p class="text-gray-600 text-sm whitespace-pre-wrap mb-4">${note.content}</p>
+                    </div>
+                    <div class="mt-4 flex justify-between items-
